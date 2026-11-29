@@ -13,8 +13,10 @@ public class teleOp extends LinearOpMode {
     double udJoyFixed = 0.0;
     double lrJoyFixed = 0.0;
 
+
+
     public static double map(float value) {
-        return ((value + 1) / 2) * (15200) - 7600;
+        return ((value + 1) / 2) * (6092) - 3046;
     }
 
     @Override
@@ -24,6 +26,9 @@ public class teleOp extends LinearOpMode {
         DcMotorEx frontRight = hardwareMap.get(DcMotorEx.class, "frontRight");
         DcMotorEx backLeft = hardwareMap.get(DcMotorEx.class, "backLeft");
         DcMotorEx backRight = hardwareMap.get(DcMotorEx.class, "backRight");
+        DcMotorEx flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
+        DcMotorEx intakeBrush = hardwareMap.get(DcMotorEx.class, "intakeBrush");
+        DcMotorEx intakeFoldMotor = hardwareMap.get(DcMotorEx.class, "intakeFoldMotor");
 
         int currentPosfl = 0;
         int currentPosfr = 0;
@@ -41,8 +46,8 @@ public class teleOp extends LinearOpMode {
         backLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         backRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         while (opModeIsActive()){
-            udJoyFixed = map(gamepad1.right_stick_y);
-            lrJoyFixed = map(gamepad1.right_stick_x);
+            udJoyFixed = map(-gamepad1.right_stick_y);
+            lrJoyFixed = map(-gamepad1.right_stick_x);
 
             if (gamepad1.a) {
                 currentPosfl = frontLeft.getCurrentPosition();
@@ -55,15 +60,15 @@ public class teleOp extends LinearOpMode {
                 frontRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
                 backLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
                 backRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-                frontLeft.setTargetPosition(currentPosfl);
-                frontRight.setTargetPosition(currentPosfr);
-                backLeft.setTargetPosition(currentPosbl);
-                backRight.setTargetPosition(currentPosbr);
                 frontLeft.setVelocity(3500);
                 frontRight.setVelocity(3500);
                 backLeft.setVelocity(3500);
                 backRight.setVelocity(3500);
-                sleep(2000);
+                frontLeft.setTargetPosition(currentPosfl);
+                frontRight.setTargetPosition(currentPosfr);
+                backLeft.setTargetPosition(currentPosbl);
+                backRight.setTargetPosition(currentPosbr);
+                while (frontLeft.isBusy() && frontRight.isBusy() && backLeft.isBusy() && backRight.isBusy()){}
                 frontLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
                 frontRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
                 backLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -73,10 +78,10 @@ public class teleOp extends LinearOpMode {
             if (!(gamepad1.left_stick_x == 0)){
 
                 if (gamepad1.left_trigger_pressed) {
-                    frontLeft.setVelocity(map(gamepad1.left_stick_x) * 0.5);
-                    frontRight.setVelocity(map(gamepad1.left_stick_x) * 0.5);
-                    backLeft.setVelocity(map(gamepad1.left_stick_x) * 0.5);
-                    backRight.setVelocity(map(gamepad1.left_stick_x) * 0.5);
+                    frontLeft.setVelocity(map((float) (gamepad1.left_stick_x * 0.5)));
+                    frontRight.setVelocity(map((float) (gamepad1.left_stick_x * 0.5)));
+                    backLeft.setVelocity(map((float) (gamepad1.left_stick_x * 0.5)));
+                    backRight.setVelocity(map((float) (gamepad1.left_stick_x * 0.5)));
                 } else {
                     frontLeft.setVelocity(map(gamepad1.left_stick_x));
                     frontRight.setVelocity(map(gamepad1.left_stick_x));
@@ -110,6 +115,31 @@ public class teleOp extends LinearOpMode {
                 backLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
                 backRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             }
+            if (gamepad1.x){
+                flywheel.setPower(-1); // Thanks Mak
+            } else {
+                flywheel.setPower(0);
+            }
+
+            if (gamepad1.dpad_right){
+                intakeBrush.setPower(1); // Thanks Mak
+            } else if(gamepad1.dpad_left) {
+                intakeBrush.setPower(-1);
+            } else {
+                intakeBrush.setPower(0);
+            }
+
         }
+    }
+
+    public double slowramp(int target){
+        int i = 0;
+        while (!(i == target)){
+           // int sum = frontLeft.getCurrentPosition() + frontRight.getCurrentPosition() + backLeft.getCurrentPosition() + frontRight.getCurrentPosition();
+
+
+
+        }
+        return 0;
     }
 }
