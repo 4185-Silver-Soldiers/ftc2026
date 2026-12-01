@@ -19,3 +19,6 @@ did some testing on the RUN TO POSITION encoder mode (see seperate commit)
 
 10/18/26
 i added a save/return to position ability into TeleOp
+
+11/29/26
+I added code for the new brushed intake and the flywheel. I am planning to add code for the intake fold motor later this week
