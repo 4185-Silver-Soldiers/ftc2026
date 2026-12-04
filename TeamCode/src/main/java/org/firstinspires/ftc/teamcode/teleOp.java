@@ -12,8 +12,7 @@ public class teleOp extends LinearOpMode {
 
     double udJoyFixed = 0.0;
     double lrJoyFixed = 0.0;
-
-
+    int currentPosFoldMotor = 0;
 
     public static double map(float value) {
         return ((value + 1) / 2) * (6092) - 3046;
@@ -28,26 +27,38 @@ public class teleOp extends LinearOpMode {
         DcMotorEx backRight = hardwareMap.get(DcMotorEx.class, "backRight");
         DcMotorEx flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
         DcMotorEx intakeBrush = hardwareMap.get(DcMotorEx.class, "intakeBrush");
-        DcMotorEx intakeFoldMotor = hardwareMap.get(DcMotorEx.class, "intakeFoldMotor");
+        //DcMotorEx intakeFoldMotor = hardwareMap.get(DcMotorEx.class, "intakeFoldMotor");
 
         int currentPosfl = 0;
         int currentPosfr = 0;
         int currentPosbl = 0;
         int currentPosbr = 0;
 
+
         frontLeft.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         frontRight.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         backLeft.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         backRight.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        //intakeFoldMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+        //intakeFoldMotor.setVelocity(5000);
+       // currentPosFoldMotor = intakeFoldMotor.getCurrentPosition();
+       // intakeFoldMotor.setTargetPosition(currentPosFoldMotor + 35);
+        //intakeFoldMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        //while (intakeFoldMotor.isBusy()){ sleep(10); }
+        //intakeFoldMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
 
         waitForStart();
         frontLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         frontRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         backLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         backRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        //intakeFoldMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         while (opModeIsActive()){
             udJoyFixed = map(-gamepad1.right_stick_y);
             lrJoyFixed = map(-gamepad1.right_stick_x);
+           // intakeFoldMotor.setVelocity(500);
 
             if (gamepad1.a) {
                 currentPosfl = frontLeft.getCurrentPosition();
@@ -68,7 +79,7 @@ public class teleOp extends LinearOpMode {
                 frontRight.setTargetPosition(currentPosfr);
                 backLeft.setTargetPosition(currentPosbl);
                 backRight.setTargetPosition(currentPosbr);
-                while (frontLeft.isBusy() && frontRight.isBusy() && backLeft.isBusy() && backRight.isBusy()){}
+                while (frontLeft.isBusy() && frontRight.isBusy() && backLeft.isBusy() && backRight.isBusy()) sleep(10);
                 frontLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
                 frontRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
                 backLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -128,6 +139,14 @@ public class teleOp extends LinearOpMode {
             } else {
                 intakeBrush.setPower(0);
             }
+
+            if (gamepad1.dpad_up){
+               // intakeFoldMotor.setTargetPosition(0);
+            }
+            if (gamepad1.dpad_down) {
+               // intakeFoldMotor.setTargetPosition(264);
+            }
+
 
         }
     }

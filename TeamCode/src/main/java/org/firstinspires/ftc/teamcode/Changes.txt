@@ -22,3 +22,6 @@ i added a save/return to position ability into TeleOp
 
 11/29/26
 I added code for the new brushed intake and the flywheel. I am planning to add code for the intake fold motor later this week
+
+12/3/26
+i wrote code for the fold motor (see commit message) and modified the flywheel to reduce compression of the ball and not break things.
