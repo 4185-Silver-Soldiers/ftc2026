@@ -13,11 +13,14 @@ public class Teleop extends LinearOpMode {
 
    double udJoyFixed = 0.0;
    double lrJoyFixed = 0.0;
-
-
+   
+   
    public static double map(float value) {
-       return ((value + 1) / 2) * 6092 - 3046;
-   }
+        if (value == 0) {
+            return 0;
+        }
+    return ((value + 1) / 2) * 6092 - 3046;
+    }
 
 
    @Override
@@ -29,8 +32,13 @@ public class Teleop extends LinearOpMode {
        DcMotorEx backLeft = hardwareMap.get(DcMotorEx.class, "backLeft");
        DcMotorEx backRight = hardwareMap.get(DcMotorEx.class, "backRight");
 
+       frontLeft.setDirection(DcMotor.Direction.REVERSE);
+       backLeft.setDirection(DcMotor.Direction.REVERSE);
+       frontRight.setDirection(DcMotor.Direction.FORWARD);
+       backRight.setDirection(DcMotor.Direction.FORWARD);
 
-       DcMotorEx flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
+
+       //DcMotorEx flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
        DcMotorEx Intake = hardwareMap.get(DcMotorEx.class, "Intake");
        
        
@@ -54,7 +62,7 @@ public class Teleop extends LinearOpMode {
 
 
        // Initialize motor modes
-       flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+       //flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
        Intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
 
@@ -109,7 +117,13 @@ public class Teleop extends LinearOpMode {
                        (frontLeft.isBusy() || frontRight.isBusy()
                                || backLeft.isBusy() || backRight.isBusy())) {
                    idle();
-               }
+                }
+                   if (gamepad2.y) {
+                    Intake.setPower(1);
+                } else {
+                    Intake.setPower(0);
+                }
+
 
 
                frontLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -139,8 +153,8 @@ public class Teleop extends LinearOpMode {
 
 
                    frontLeft.setVelocity((udJoyFixed - lrJoyFixed) * 0.5);
-                   frontRight.setVelocity((-udJoyFixed - lrJoyFixed) * 0.5);
-                   backLeft.setVelocity((udJoyFixed + lrJoyFixed) * 0.5);
+                   frontRight.setVelocity((-udJoyFixed + lrJoyFixed) * 0.5);
+                   backLeft.setVelocity((udJoyFixed - lrJoyFixed) * 0.5);
                    backRight.setVelocity((-udJoyFixed + lrJoyFixed) * 0.5);
 
 
@@ -148,8 +162,8 @@ public class Teleop extends LinearOpMode {
 
 
                    frontLeft.setVelocity(udJoyFixed - lrJoyFixed);
-                   frontRight.setVelocity(-udJoyFixed - lrJoyFixed);
-                   backLeft.setVelocity(udJoyFixed + lrJoyFixed);
+                   frontRight.setVelocity(-udJoyFixed + lrJoyFixed);
+                   backLeft.setVelocity(udJoyFixed - lrJoyFixed);
                    backRight.setVelocity(-udJoyFixed + lrJoyFixed);
                }
            }
@@ -180,16 +194,11 @@ public class Teleop extends LinearOpMode {
 
 
            // Flywheel
-            if (gamepad1.x) {
-                flywheel.setPower(1);
-            } else {
-                flywheel.setPower(0);
-            }
-            if (gamepad1.y) {
-            Intake.setPower(1);
-            } else {
-                Intake.setPower(0);
-            }
+            //if (gamepad2.x) {
+                //flywheel.setPower(1);
+            //} else {
+                //flywheel.setPower(0);
+            //}
 
 
            telemetry.addData("Front Left", frontLeft.getCurrentPosition());
@@ -208,5 +217,3 @@ public class Teleop extends LinearOpMode {
     return value;
 }
 }
-
-
