@@ -21,6 +21,8 @@ public class MeccanumDrivetrain {
 
         frontLeft.setDirection(DcMotor.Direction.REVERSE);
         backLeft.setDirection(DcMotor.Direction.REVERSE);
+        frontRight.setDirection(DcMotor.Direction.FORWARD);
+        backRight.setDirection(DcMotor.Direction.FORWARD);
 
         frontLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         backLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -68,7 +70,11 @@ public class MeccanumDrivetrain {
 
         this.drive(newForward, newStrafe, rotate);
 
+
+        }
+
+
+    public void resetYaw() {
+        imu.resetYaw();
     }
-
-
 }
