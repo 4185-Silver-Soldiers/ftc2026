@@ -3,12 +3,12 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.mechanisms.BioBuzz_Bench1;
+import org.firstinspires.ftc.teamcode.mechanisms.OldTurretMechanism;
 
 @TeleOp
 public class DriveTrain_OpMode extends OpMode {
 
-    BioBuzz_Bench1 bench = new BioBuzz_Bench1(); //imports the bench into this code
+    OldTurretMechanism bench = new OldTurretMechanism(); //imports the bench into this code
 
     @Override
     public void init(){
