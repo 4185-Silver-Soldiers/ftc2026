@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-
+import com.qualcomm.robotcore.hardware.Servo;
 
 
 @TeleOp(name="TeleOp")
@@ -27,7 +27,8 @@ public class teleOp extends LinearOpMode {
         DcMotorEx backRight = hardwareMap.get(DcMotorEx.class, "backRight");
         DcMotorEx flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
         DcMotorEx intakeBrush = hardwareMap.get(DcMotorEx.class, "intakeBrush");
-        //DcMotorEx intakeFoldMotor = hardwareMap.get(DcMotorEx.class, "intakeFoldMotor");
+        DcMotorEx intakeFoldMotor = hardwareMap.get(DcMotorEx.class, "intakeFoldMotor");
+        Servo ramp = hardwareMap.get(Servo.class, "ramp");
 
         int currentPosfl = 0;
         int currentPosfr = 0;
@@ -39,14 +40,8 @@ public class teleOp extends LinearOpMode {
         frontRight.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         backLeft.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         backRight.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        //intakeFoldMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
-        //intakeFoldMotor.setVelocity(5000);
-       // currentPosFoldMotor = intakeFoldMotor.getCurrentPosition();
-       // intakeFoldMotor.setTargetPosition(currentPosFoldMotor + 35);
-        //intakeFoldMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        //while (intakeFoldMotor.isBusy()){ sleep(10); }
-        //intakeFoldMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        intakeFoldMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        intakeFoldMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
 
         waitForStart();
@@ -54,11 +49,11 @@ public class teleOp extends LinearOpMode {
         frontRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         backLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         backRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        //intakeFoldMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        intakeFoldMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         while (opModeIsActive()){
             udJoyFixed = map(-gamepad1.right_stick_y);
             lrJoyFixed = map(-gamepad1.right_stick_x);
-           // intakeFoldMotor.setVelocity(500);
+
 
             if (gamepad1.a) {
                 currentPosfl = frontLeft.getCurrentPosition();
@@ -141,12 +136,27 @@ public class teleOp extends LinearOpMode {
             }
 
             if (gamepad1.dpad_up){
-               // intakeFoldMotor.setTargetPosition(0);
+                intakeFoldMotor.setVelocity(1200);
+                sleep(600);
+                intakeFoldMotor.setVelocity(0);
             }
             if (gamepad1.dpad_down) {
-               // intakeFoldMotor.setTargetPosition(264);
+                intakeFoldMotor.setVelocity(-1200);
+                sleep(600);
+                intakeFoldMotor.setVelocity(0);
             }
+            else {
+                intakeFoldMotor.setVelocity(0);
+            }
+            boolean up = true;
 
+            if (!up && gamepad1.startWasPressed()){
+                ramp.setPosition(0);
+                up = true;
+            } else if (up && gamepad1.startWasPressed()){
+                ramp.setPosition(130);
+                up = false;
+            }
 
         }
     }
