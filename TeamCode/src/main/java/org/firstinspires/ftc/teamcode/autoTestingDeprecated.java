@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
@@ -17,7 +16,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 import java.util.List;
 
 @Autonomous(name="Testing")
-public class autoTesting extends LinearOpMode {
+public class autoTestingDeprecated extends LinearOpMode {
     private AprilTagProcessor aprilTag;
     private static final boolean USE_WEBCAM = true;
     private VisionPortal visionPortal;
