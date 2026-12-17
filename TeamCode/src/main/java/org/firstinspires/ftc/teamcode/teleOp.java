@@ -39,6 +39,11 @@ public class teleOp extends LinearOpMode {
                 common.intakeBrush.setPower(0);
             }
 
+            if (gamepad1.dpad_up){
+                common.intakeFold();
+                common.ramp();
+            }
+
 
             common.translationalMvmt(gamepad1.right_stick_x,  gamepad1.right_stick_y, gamepad1.left_trigger);
             common.rot(gamepad1.left_stick_x, gamepad1.left_trigger);
