@@ -33,8 +33,9 @@ public class Common {
     }
 
     public void translationalMvmt(float joyX, float joyY, float speedmult) {
-        double udJoyFixed = map(joyY * speedmult);
-        double lrJoyFixed = map(joyX * speedmult);
+        float speedmultfixed = 1 - speedmult;
+        double udJoyFixed = map(joyY * speedmultfixed);
+        double lrJoyFixed = map(joyX * speedmultfixed);
 
         frontLeft.setVelocity(udJoyFixed - lrJoyFixed);
         frontRight.setVelocity((-udJoyFixed - lrJoyFixed));
@@ -43,7 +44,8 @@ public class Common {
     }
 
     public void rot(float joyX, float speedmult){
-        double lrJoyFixed = map(joyX * speedmult);
+        float speedmultfixed = 1 - speedmult;
+        double lrJoyFixed = map(joyX * speedmultfixed);
 
         frontLeft.setVelocity(lrJoyFixed);
         frontRight.setVelocity(lrJoyFixed);
