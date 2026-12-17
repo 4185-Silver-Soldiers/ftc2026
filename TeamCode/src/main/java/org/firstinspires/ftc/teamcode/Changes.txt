@@ -2,20 +2,20 @@
 created omniDrive method, fixed bugs and created initial commit on this repository
 
 10/1/26
-i fixed the problem with the encoder for the front right motor not working properly by resetting
-all the encoders on init and making the back button atolso reset the encoders so we can fix issues
-without a hard reboot. i also added the ability to rotate about the center of the robot.
+I fixed the problem with the encoder for the front right motor not working properly by resetting
+all the encoders on init. The back button now also resets the encoders so we can fix issues
+without a hard reboot during a match. I also added the ability to rotate about the center of the robot.
 
 10/8/26
-today i worked on getting the apriltag pipeline working and testing the validity of the default calibration data
-which needed to be redone, i then began the recalibration process.
+today I worked on getting the apriltag pipeline working and testing the validity of the default calibration data
+which needed to be redone, I then began the recalibration process.
 
 10/11/26
-i refined the auto code and moved the functional parts of the code into autoTesting and we further tested the
-flywheel launcher and it ended up being dangerously powerful.
+I refined the auto code and moved the functional parts of the code into autoTesting. We also further tested the
+flywheel launcher, it ended up being dangerously powerful.
 
 10/15/26
-did some testing on the RUN TO POSITION encoder mode (see seperate commit)
+did some testing on the RUN TO POSITION encoder mode (see separate commit)
 
 10/18/26
 i added a save/return to position ability into TeleOp
@@ -24,4 +24,9 @@ i added a save/return to position ability into TeleOp
 I added code for the new brushed intake and the flywheel. I am planning to add code for the intake fold motor later this week
 
 12/3/26
-i wrote code for the fold motor (see commit message) and modified the flywheel to reduce compression of the ball and not break things.
+I wrote code for the fold motor (see commit message) and modified the flywheel to reduce compression of the ball and not break things.
+
+12/15/26 - 12/17/26
+At home I completely refactored the main teleop class to move all the implementation into a separate class called Common instead of
+repeating all the motor definitions and movement logic into every file which requires it. Instead, I put it all into a single helper class which
+can be instantiated into each Op mode that needs the definitions and/or logic, such as the autos and possibly other teleop modes.
