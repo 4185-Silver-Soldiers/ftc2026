@@ -4,6 +4,7 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.RobotLog;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
@@ -11,14 +12,14 @@ import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.tel
 
 public class Common {
 
-    DcMotorEx frontLeft = hardwareMap.get(DcMotorEx.class, "frontLeft");
-    DcMotorEx frontRight = hardwareMap.get(DcMotorEx.class, "frontRight");
-    DcMotorEx backLeft = hardwareMap.get(DcMotorEx.class, "backLeft");
-    DcMotorEx backRight = hardwareMap.get(DcMotorEx.class, "backRight");
-    DcMotorEx flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
-    DcMotorEx intakeBrush = hardwareMap.get(DcMotorEx.class, "intakeBrush");
-    DcMotorEx intakeFoldMotor = hardwareMap.get(DcMotorEx.class, "intakeFoldMotor");
-    Servo ramp = hardwareMap.get(Servo.class, "ramp");
+    DcMotorEx frontLeft;
+    DcMotorEx frontRight;
+    DcMotorEx backLeft;
+    DcMotorEx backRight;
+    DcMotorEx flywheel;
+    DcMotorEx intakeBrush;
+    DcMotorEx intakeFoldMotor;
+    Servo ramp;
 
     int currentPosfl;
     int currentPosfr;
@@ -114,9 +115,23 @@ public class Common {
         }
     }
 
-    public void Init(){
-        telemetry.setDisplayFormat(Telemetry.DisplayFormat.HTML);
+    public void Init(boolean warn){
+        RobotLog.i("Common", "Init Starting");
+        try {
+            frontLeft = hardwareMap.get(DcMotorEx.class, "frontLeft");
+            frontRight = hardwareMap.get(DcMotorEx.class, "frontRight");
+            backLeft = hardwareMap.get(DcMotorEx.class, "backLeft");
+            backRight = hardwareMap.get(DcMotorEx.class, "backRight");
+            flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
+            intakeBrush = hardwareMap.get(DcMotorEx.class, "intakeBrush");
+            intakeFoldMotor = hardwareMap.get(DcMotorEx.class, "intakeFoldMotor");
+            ramp = hardwareMap.get(Servo.class, "ramp");
+        } catch (Exception e) {
+            RobotLog.e("Common", "Motor Init Failed with Error: " + e);
+            throw new IllegalStateException("Motors failed to initialize. Traceback: " + e);
+        }
 
+        telemetry.setDisplayFormat(Telemetry.DisplayFormat.HTML);
         currentPosfl = 0;
         currentPosfr = 0;
         currentPosbl = 0;
@@ -124,26 +139,44 @@ public class Common {
         isIntakeUp = true;
         isRampUp = true;
 
-        frontLeft.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        frontRight.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        backLeft.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        backRight.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        intakeFoldMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        intakeFoldMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        sleep(50);
-        frontLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        frontRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        backLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        backRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        intakeFoldMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        RobotLog.i("Common", "Resetting Motors");
+        try {
+            frontLeft.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            frontRight.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            backLeft.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            backRight.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            intakeFoldMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            intakeFoldMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            sleep(50);
+            frontLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            frontRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            backLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            backRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            intakeFoldMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        } catch (Exception e) {
+            RobotLog.w("Common", "Motor reset Failed with Error: " + e);
+        }
 
         telemetry.addData("Status", "Initialized");
-        telemetry.addLine("HEY, STUPID!!!!: ");
-        telemetry.addLine("<big><b><font color='#FF1100'>MAKE SURE BRUSH IS UP</font></b></big>");
+        RobotLog.i("Common", "Init Complete");
+        if (warn) {
+            RobotLog.i("Common", "Displaying warning");
+            telemetry.addLine("HEY, STUPID!!!!: ");
+            telemetry.addLine("<big><b><font color='#FF1100'>MAKE SURE BRUSH IS UP</font></b></big>");
+            telemetry.update();
+            sleep(1000);
+            telemetry.addLine("<big><b><font color='#0000FF'>ANNND MAKE SURE RAMP IS UP</font></b></big>");
+        }
         telemetry.update();
-        sleep(1000);
-        telemetry.addLine("<big><b><font color='#0000FF'>ANNND MAKE SURE RAMP IS UP</font></b></big>");
-        telemetry.update();
+    }
+
+    public void cleanup(){
+        if (!isIntakeUp) {
+            intakeFold();
+        }
+        if (!isRampUp) {
+            ramp();
+        }
     }
 
     private void sleep(long milliseconds) {

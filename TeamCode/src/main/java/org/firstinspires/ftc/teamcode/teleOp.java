@@ -10,7 +10,7 @@ public class teleOp extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        common.Init();
+        common.Init(false);
         waitForStart();
         while (opModeIsActive()){
 
