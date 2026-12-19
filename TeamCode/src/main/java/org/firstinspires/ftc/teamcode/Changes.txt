@@ -30,3 +30,8 @@ I wrote code for the fold motor (see commit message) and modified the flywheel t
 At home I completely refactored the main teleop class to move all the implementation into a separate class called Common instead of
 repeating all the motor definitions and movement logic into every file which requires it. Instead, I put it all into a single helper class which
 can be instantiated into each Op mode that needs the definitions and/or logic, such as the autos and possibly other teleop modes.
+
+12/18/26
+Branched Alan's robot code into Alan-experimental so I can try using experimental field oriented movement. To allow me to do this without significant
+cpu overhead on the control hub, I wrote custom implementations of the sin, cos, and arctan functions (Credit Gemini for the trig).
+At the next meeting, I will try my new code because as of right now it is completely untested.
