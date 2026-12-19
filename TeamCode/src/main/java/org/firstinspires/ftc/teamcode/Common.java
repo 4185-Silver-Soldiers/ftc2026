@@ -33,7 +33,7 @@ public class Common {
     boolean isIntakeUp;
     boolean isRampUp;
     boolean useIMU;
-    double heading;
+    float heading;
     YawPitchRollAngles robotOrientation;
     static int maxVelocity = 3046;                      // set maxVelocity to the maximum speed of whatever motors you happen to be using, I believe 3046 is the max speed
                                                         // of a 20:1 motor, but I couldn't find any good documentation of what the actual value is, and not for lack
@@ -47,25 +47,30 @@ public class Common {
     // this method allows moving the robot without rotating it, hence "translational", setting useIMU to true will enable field centric mode
     public void translationalMvmt(float joyX, float joyY, float speedmult) {
         float speedmultfixed = 1 - speedmult;
-        double udJoyFixed;
-        double lrJoyFixed;
+        float joyX2 = joyX * joyX;
+        float joyY2 = joyY * joyY;
+        double YVelocity = 0;
+        double XVelocity = 0;
         if (useIMU) {
-            heading = robotOrientation.getYaw(AngleUnit.RADIANS) * -1;
-            if (heading < 0) {
-                heading += 2 * Math.PI;
-            }
+            float YFixed;
+            float XFixed;
+            float vectorDir = fastTrig.fastArctan(joyY, joyX);
+            float vectorMag = (float) Math.sqrt(joyY2 + joyX2);
+            heading = (float) (robotOrientation.getYaw(AngleUnit.RADIANS) * -1);
+            YFixed = vectorMag * fastTrig.fastSin(vectorDir) * fastTrig.fastCos(heading);
+            XFixed = vectorMag * fastTrig.fastCos(vectorDir) * fastTrig.fastSin(heading);
 
-            udJoyFixed = map(joyY * speedmultfixed) * Math.cos(heading);
-            lrJoyFixed = map(joyX * speedmultfixed) * Math.sin(heading);
+            YVelocity = map(YFixed * speedmultfixed);
+            XVelocity = map(XFixed * speedmultfixed);
         } else {
-            udJoyFixed = map(joyY * speedmultfixed);
-            lrJoyFixed = map(joyX * speedmultfixed);
+            YVelocity = map(joyY * speedmultfixed);
+            XVelocity = map(joyX * speedmultfixed);
         }
 
-        frontLeft.setVelocity(udJoyFixed - lrJoyFixed);
-        frontRight.setVelocity((-udJoyFixed - lrJoyFixed));
-        backLeft.setVelocity(udJoyFixed + lrJoyFixed);
-        backRight.setVelocity(-udJoyFixed + lrJoyFixed);
+        frontLeft.setVelocity(YVelocity - XVelocity);
+        frontRight.setVelocity((-YVelocity - XVelocity));
+        backLeft.setVelocity(YVelocity + XVelocity);
+        backRight.setVelocity(-YVelocity + XVelocity);
     }
 
     // this is the opposite of translational movement, it only rotates teh robot
