@@ -9,7 +9,7 @@ public class autoBlue extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        common.Init(true);
+        common.Init(true, true);
         waitForStart();
 
         common.cleanup();
