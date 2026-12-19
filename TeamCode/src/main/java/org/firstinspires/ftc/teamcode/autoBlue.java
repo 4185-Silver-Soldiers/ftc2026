@@ -1,0 +1,17 @@
+package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+
+@Autonomous(name="Auto blue")
+public class autoBlue extends LinearOpMode {
+    Common common = new Common();
+
+    @Override
+    public void runOpMode() throws InterruptedException {
+        common.Init(true);
+        waitForStart();
+
+        common.cleanup();
+    }
+}
