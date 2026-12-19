@@ -32,23 +32,35 @@ public class Common {
     int currentPosbr;
     boolean isIntakeUp;
     boolean isRampUp;
+    boolean useIMU;
     double heading;
     YawPitchRollAngles robotOrientation;
+    static int maxVelocity = 3046;                      // set maxVelocity to the maximum speed of whatever motors you happen to be using, I believe 3046 is the max speed
+                                                        // of a 20:1 motor, but I couldn't find any good documentation of what the actual value is, and not for lack
+                                                        // of trying so use at your own discretion
 
-
+    // this translates the -1 to 1 values from the joysticks to the max and min speeds of the motors
     private static double map(float value) {
-        return ((value + 1) / 2) * (6092) - 3046;
+        return ((value + 1) / 2) * (2*maxVelocity) - maxVelocity;
     }
 
+    // this method allows moving the robot without rotating it, hence "translational", setting useIMU to true will enable field centric mode
     public void translationalMvmt(float joyX, float joyY, float speedmult) {
         float speedmultfixed = 1 - speedmult;
-        heading = robotOrientation.getYaw(AngleUnit.RADIANS) * -1;
-        if (heading < 0){
-            heading += 2*Math.PI;
-        }
+        double udJoyFixed;
+        double lrJoyFixed;
+        if (useIMU) {
+            heading = robotOrientation.getYaw(AngleUnit.RADIANS) * -1;
+            if (heading < 0) {
+                heading += 2 * Math.PI;
+            }
 
-        double udJoyFixed = map(joyY * speedmultfixed) * Math.cos(heading);
-        double lrJoyFixed = map(joyX * speedmultfixed) * Math.sin(heading);
+            udJoyFixed = map(joyY * speedmultfixed) * Math.cos(heading);
+            lrJoyFixed = map(joyX * speedmultfixed) * Math.sin(heading);
+        } else {
+            udJoyFixed = map(joyY * speedmultfixed);
+            lrJoyFixed = map(joyX * speedmultfixed);
+        }
 
         frontLeft.setVelocity(udJoyFixed - lrJoyFixed);
         frontRight.setVelocity((-udJoyFixed - lrJoyFixed));
@@ -56,6 +68,7 @@ public class Common {
         backRight.setVelocity(-udJoyFixed + lrJoyFixed);
     }
 
+    // this is the opposite of translational movement, it only rotates teh robot
     public void rot(float joyX, float speedmult){
         float speedmultfixed = 1 - speedmult;
         double lrJoyFixed = map(joyX * speedmultfixed);
@@ -66,6 +79,7 @@ public class Common {
         backRight.setVelocity(lrJoyFixed);
     }
 
+    // this allows resetting all the encoders during a match because sometimes they like to tweak out
     public void resetMotors(){
         frontLeft.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         frontRight.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -78,6 +92,7 @@ public class Common {
         backRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
     }
 
+    //im proud of this function. it allows for setting a video game-like checkpoint that the robot can return to at any point
     public void checkpoint(boolean save){
         if (save){
             currentPosfl = frontLeft.getCurrentPosition();
@@ -105,6 +120,7 @@ public class Common {
         }
     }
 
+    // this folds the brush wheel into the robot so it fits inside 18x18x18in
     public void intakeFold(){
         if (!isIntakeUp) {
             intakeFoldMotor.setVelocity(1200);
@@ -117,6 +133,7 @@ public class Common {
         intakeFoldMotor.setVelocity(0);
     }
 
+    // folds ramp inside robot, see above
     public void ramp(){
         if (!isRampUp){
             ramp.setPosition(0);
@@ -127,7 +144,8 @@ public class Common {
         }
     }
 
-    public void Init(boolean warn){
+    // initializes everything on the robot at the beginning of any opMode
+    public void Init(boolean warn, boolean IMU){
         RobotLog.i("Common", "Init Starting");
         try {
             frontLeft = hardwareMap.get(DcMotorEx.class, "frontLeft");
@@ -138,7 +156,9 @@ public class Common {
             intakeBrush = hardwareMap.get(DcMotorEx.class, "intakeBrush");
             intakeFoldMotor = hardwareMap.get(DcMotorEx.class, "intakeFoldMotor");
             ramp = hardwareMap.get(Servo.class, "ramp");
-            imu = hardwareMap.get(IMU.class, "imu");
+            if (IMU) {
+                imu = hardwareMap.get(IMU.class, "imu");
+            }
         } catch (Exception e) {
             RobotLog.e("Common", "Motor Init Failed with Error: " + e);
             throw new IllegalStateException("Hardware failed to initialize. Traceback: " + e);
@@ -151,6 +171,7 @@ public class Common {
         currentPosbr = 0;
         isIntakeUp = true;
         isRampUp = true;
+        useIMU = IMU;
 
         RobotLog.i("Common", "Resetting Motors");
         try {
@@ -169,13 +190,14 @@ public class Common {
         } catch (Exception e) {
             RobotLog.w("Common", "Motor reset Failed with Error: " + e);
         }
-        RevHubOrientationOnRobot orientation = new RevHubOrientationOnRobot(
-                RevHubOrientationOnRobot.LogoFacingDirection.RIGHT,
-                RevHubOrientationOnRobot.UsbFacingDirection.UP
-        );
-        imu.initialize(new IMU.Parameters(orientation));
-        robotOrientation = imu.getRobotYawPitchRollAngles();
-
+        if (IMU) {
+            RevHubOrientationOnRobot orientation = new RevHubOrientationOnRobot(
+                    RevHubOrientationOnRobot.LogoFacingDirection.RIGHT,
+                    RevHubOrientationOnRobot.UsbFacingDirection.UP
+            );
+            imu.initialize(new IMU.Parameters(orientation));
+            robotOrientation = imu.getRobotYawPitchRollAngles();
+        }
         telemetry.addData("Status", "Initialized");
         RobotLog.i("Common", "Init Complete");
         if (warn) {
@@ -187,8 +209,10 @@ public class Common {
             telemetry.addLine("<big><b><font color='#0000FF'>ANNND MAKE SURE RAMP IS UP</font></b></big>");
         }
         telemetry.update();
-    }
+    } // END OF INIT
 
+    // this is called at the end of auto and folds the intake in so when Init is called during teleop it dosent try
+    // to move the fold motor past the hard stops of the fold mechanism
     public void cleanup(){
         if (!isIntakeUp) {
             intakeFold();
@@ -198,6 +222,7 @@ public class Common {
         }
     }
 
+    // it was a pain to import just this method from LinearOpMode so i just cut/pasted it here, now I have a local instance that just works
     private void sleep(long milliseconds) {
         try {
             Thread.sleep(milliseconds);
