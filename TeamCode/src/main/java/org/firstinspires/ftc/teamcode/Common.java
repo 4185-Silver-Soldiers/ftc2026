@@ -26,31 +26,41 @@ public class Common {
     int currentPosbr;
     boolean isIntakeUp;
     boolean isRampUp;
+    static final int maxspeed = 2900;
 
 
     private static double map(float value) {
         return ((value + 1) / 2) * (6092) - 3046;
     }
 
-    public void translationalMvmt(float joyX, float joyY, float speedmult) {
-        float speedmultfixed = 1 - speedmult;
-        double udJoyFixed = map(joyY * speedmultfixed);
-        double lrJoyFixed = map(joyX * speedmultfixed);
+    public void drive(float strafeX, float forwardY, float turnX, float speedMult) {
+        // Flip Y because FTC gamepads push up as negative
+        double y = -forwardY;
+        double x = strafeX;
+        double rx = turnX;
 
-        frontLeft.setVelocity(udJoyFixed - lrJoyFixed);
-        frontRight.setVelocity((-udJoyFixed - lrJoyFixed));
-        backLeft.setVelocity(udJoyFixed + lrJoyFixed);
-        backRight.setVelocity(-udJoyFixed + lrJoyFixed);
-    }
+        // Calculate raw wheel ratios (with right-side motors inverted)
+        double fl = y + x + rx;
+        double fr = -y + x + rx;
+        double bl = y - x + rx;
+        double br = -y - x + rx;
 
-    public void rot(float joyX, float speedmult){
-        float speedmultfixed = 1 - speedmult;
-        double lrJoyFixed = map(joyX * speedmultfixed);
+        // Normalize so no wheel exceeds 1.0 (preserves direction when combining strafe + turn)
+        double max = Math.max(Math.abs(fl), Math.max(Math.abs(fr), Math.max(Math.abs(bl), Math.abs(br))));
+        if (max > 1.0) {
+            fl /= max;
+            fr /= max;
+            bl /= max;
+            br /= max;
+        }
 
-        frontLeft.setVelocity(lrJoyFixed);
-        frontRight.setVelocity(lrJoyFixed);
-        backLeft.setVelocity(lrJoyFixed);
-        backRight.setVelocity(lrJoyFixed);
+        // Apply your trigger slow-down multiplier and scale to max velocity
+        double speedScale = (1.0 - speedMult) * maxspeed;
+
+        frontLeft.setVelocity(fl * speedScale);
+        frontRight.setVelocity(fr * speedScale);
+        backLeft.setVelocity(bl * speedScale);
+        backRight.setVelocity(br * speedScale);
     }
 
     public void resetMotors(){

@@ -48,8 +48,8 @@ public class teleOp extends LinearOpMode {
             }
 
 
-            common.translationalMvmt(gamepad1.right_stick_x,  gamepad1.right_stick_y, gamepad1.left_trigger);
-            common.rot(gamepad1.left_stick_x, gamepad1.left_trigger);
+            common.drive(gamepad1.right_stick_x,  gamepad1.right_stick_y, gamepad1.left_stick_x, gamepad1.left_trigger);
+
 
         }
     }
