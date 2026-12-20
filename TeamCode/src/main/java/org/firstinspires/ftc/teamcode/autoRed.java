@@ -9,7 +9,7 @@ public class autoRed extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        common.Init(true, true);
+        common.Init(true, true, hardwareMap, telemetry);
         waitForStart();
         common.flywheel.setPower(-1);
         sleep(3000);
