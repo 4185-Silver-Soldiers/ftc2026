@@ -1,5 +1,7 @@
 # Welcome
-Welcome to the public repository of the code for team *4185 Silver Soldiers*, here you can find all code used for our 2026 robot and a change log of said code in the teamcode folder
+Welcome to the public repository of the code for team *4185 Silver Soldiers*, here you can find all code used for our 2026 robot and a change log of said code in the teamcode folder. This branch is used to hold the stable code for Alan's team's robot (see DOCS.md) if you wish to view the code for Advay's team's robot (again, see DOCS.md), go to Advay branch
+
+For robot documentation, see [DOCS.md](./DOCS.md)
 
 ## Getting Help
 ### User Documentation and Tutorials
