@@ -2,15 +2,18 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 
 @TeleOp(name="TeleOp")
 public class teleOp extends LinearOpMode {
 
-    Common common = new Common();
+    
+    Common common;
 
     @Override
     public void runOpMode() throws InterruptedException {
-        common.Init(false);
+        common = new Common();
+        common.Init(false, hardwareMap, telemetry);
         waitForStart();
         while (opModeIsActive()){
 

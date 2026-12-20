@@ -1,14 +1,13 @@
 package org.firstinspires.ftc.teamcode;
 
-
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.RobotLog;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
+
 
 public class Common {
 
@@ -115,7 +114,8 @@ public class Common {
         }
     }
 
-    public void Init(boolean warn){
+    public void Init(boolean warn, HardwareMap hardwareMap, Telemetry telemetry){
+
         RobotLog.i("Common", "Init Starting");
         try {
             frontLeft = hardwareMap.get(DcMotorEx.class, "frontLeft");
