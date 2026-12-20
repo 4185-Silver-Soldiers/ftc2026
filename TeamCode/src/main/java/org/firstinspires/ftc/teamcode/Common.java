@@ -26,6 +26,7 @@ public class Common {
     Servo ramp;
     IMU imu;
 
+
     int currentPosfl;
     int currentPosfr;
     int currentPosbl;
@@ -35,9 +36,10 @@ public class Common {
     boolean useIMU;
     float heading;
     YawPitchRollAngles robotOrientation;
-    static int maxVelocity = 3046;                      // set maxVelocity to the maximum speed of whatever motors you happen to be using, I believe 3046 is the max speed
+    static final int maxVelocity = 2900;                 // set maxVelocity to the maximum speed of whatever motors you happen to be using, I believe 3046 is the max speed
                                                         // of a 20:1 motor, but I couldn't find any good documentation of what the actual value is, and not for lack
-                                                        // of trying so use at your own discretion
+                                                        // of trying so use at your own discretion. EDIT: according to recently found documentation, the max encoder velocity is
+                                                        // around 2940 ticks per second, so I set it to 2900 for headroom
 
     // this translates the -1 to 1 values from the joysticks to the max and min speeds of the motors
     private static double map(float value) {
@@ -49,8 +51,8 @@ public class Common {
         float speedmultfixed = 1 - speedmult;
         float joyX2 = joyX * joyX;
         float joyY2 = joyY * joyY;
-        double YVelocity = 0;
-        double XVelocity = 0;
+        double YVelocity;
+        double XVelocity;
         if (useIMU) {
             float YFixed;
             float XFixed;
@@ -105,10 +107,6 @@ public class Common {
             currentPosbl = backLeft.getCurrentPosition();
             currentPosbr = frontRight.getCurrentPosition();
         } else {
-            frontLeft.setVelocity(2800);
-            frontRight.setVelocity(2800);
-            backLeft.setVelocity(2800);
-            backRight.setVelocity(2800);
             frontLeft.setTargetPosition(currentPosfl);
             frontRight.setTargetPosition(currentPosfr);
             backLeft.setTargetPosition(currentPosbl);
@@ -117,12 +115,41 @@ public class Common {
             frontRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
             backLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
             backRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            frontLeft.setVelocity(2500);
+            frontRight.setVelocity(2500);
+            backLeft.setVelocity(2500);
+            backRight.setVelocity(2500);
             while (frontLeft.isBusy() && frontRight.isBusy() && backLeft.isBusy() && backRight.isBusy()) sleep(10);
             frontLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             frontRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             backLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             backRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         }
+    }
+    // Goto allows moving the robot by a number of ticks relative to its current position as opposed to an absolute
+    // amount like setTargetPosition accepts
+    public void Goto (int fl,  int fr, int bl, int br){
+        currentPosfl = frontLeft.getCurrentPosition();
+        currentPosfr = frontRight.getCurrentPosition();
+        currentPosbl = backLeft.getCurrentPosition();
+        currentPosbr = frontRight.getCurrentPosition();
+        frontLeft.setTargetPosition(currentPosfl + fl);
+        frontRight.setTargetPosition(currentPosfr + fr);
+        backLeft.setTargetPosition(currentPosbl + bl);
+        backRight.setTargetPosition(currentPosbr + br);
+        frontLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        frontRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        backLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        backRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        frontLeft.setVelocity(2500);
+        frontRight.setVelocity(2500);
+        backLeft.setVelocity(2500);
+        backRight.setVelocity(2500);
+        while (frontLeft.isBusy() && frontRight.isBusy() && backLeft.isBusy() && backRight.isBusy()) { sleep(10); }
+        frontLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        frontRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        backLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        backRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
     }
 
     // this folds the brush wheel into the robot so it fits inside 18x18x18in
@@ -193,7 +220,7 @@ public class Common {
             backRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             intakeFoldMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         } catch (Exception e) {
-            RobotLog.w("Common", "Motor reset Failed with Error: " + e);
+            RobotLog.w("Common", "Motor reset Failed with Error: " + e + " continuing with Init");
         }
         if (IMU) {
             RevHubOrientationOnRobot orientation = new RevHubOrientationOnRobot(
@@ -216,7 +243,7 @@ public class Common {
         telemetry.update();
     } // END OF INIT
 
-    // this is called at the end of auto and folds the intake in so when Init is called during teleop it dosent try
+    // this is called at the end of auto and folds the intake in so when Init is called during teleop it doesn't try
     // to move the fold motor past the hard stops of the fold mechanism
     public void cleanup(){
         if (!isIntakeUp) {

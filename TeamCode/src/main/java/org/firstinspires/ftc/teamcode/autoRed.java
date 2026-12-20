@@ -11,7 +11,15 @@ public class autoRed extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         common.Init(true, true);
         waitForStart();
-
+        common.flywheel.setPower(-1);
+        sleep(3000);
+        common.intakeBrush.setPower(1);
+        sleep(500);
+        common.intakeBrush.setPower(0);
+        common.flywheel.setPower(0);
+        common.Goto(100, -100, 100, -100);
+        common.Goto(-3000, 3000, 3000, 3000);
+        common.Goto(-3000, 3000, 3000, 3000);
         common.cleanup();
     }
 }
