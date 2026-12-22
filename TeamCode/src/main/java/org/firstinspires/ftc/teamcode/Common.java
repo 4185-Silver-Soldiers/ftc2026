@@ -24,7 +24,7 @@ public class Common {
     DcMotorEx intakeFoldMotor;
     Servo ramp;
     IMU imu;
-
+    Telemetry telemetry;
 
     int currentPosfl;
     int currentPosfr;
@@ -35,7 +35,7 @@ public class Common {
     boolean useIMU;
     float heading;
     YawPitchRollAngles robotOrientation;
-    static final int maxVelocity = 2900;                 // set maxVelocity to the maximum speed of whatever motors you happen to be using, I believe 3046 is the max speed
+    static final int maxVelocity = 2900;                // set maxVelocity to the maximum speed of whatever motors you happen to be using, I believe 3046 is the max speed
                                                         // of a 20:1 motor, but I couldn't find any good documentation of what the actual value is, and not for lack
                                                         // of trying so use at your own discretion. EDIT: according to recently found documentation, the max encoder velocity is
                                                         // around 2940 ticks per second, so I set it to 2900 for headroom
@@ -45,9 +45,10 @@ public class Common {
         return ((value + 1) / 2) * (2*maxVelocity) - maxVelocity;
     }
 
-    // this method allows moving the robot without rotating it, hence "translational", setting useIMU to true will enable field centric mode
-    public void translationalMvmt(float joyX, float joyY, float speedmult) {
+    // this is the main drive code for the robot, replaces both the translationalMvmt and rot functions in the previous commit
+    public void drive(float joyX, float joyY, float joyX2, float speedmult) {
         float speedmultfixed = 1 - speedmult;
+        joyY *= -1f
         float joyX2 = joyX * joyX;
         float joyY2 = joyY * joyY;
         double YVelocity;
@@ -58,31 +59,33 @@ public class Common {
             float vectorDir = fastTrig.fastArctan(joyY, joyX);
             float vectorMag = (float) Math.sqrt(joyY2 + joyX2);
             heading = (float) (robotOrientation.getYaw(AngleUnit.RADIANS) * -1);
-            YFixed = vectorMag * fastTrig.fastSin(vectorDir) * fastTrig.fastCos(heading);
-            XFixed = vectorMag * fastTrig.fastCos(vectorDir) * fastTrig.fastSin(heading);
+            YFixed = vectorMag * fastTrig.fastCos(heading + vectorDir);
+            XFixed = vectorMag * fastTrig.fastSin(heading + vectorDir);
 
-            YVelocity = map(YFixed * speedmultfixed);
-            XVelocity = map(XFixed * speedmultfixed);
+            double fl = YFixed + XFixed + joyX2;
+            double fr = -YFixed + XFixed + joyX2;
+            double bl = YFixed - XFixed + joyX2;
+            double br = -YFixed - XFixed + joyX2;
+
+            // if any of the wheel speeds exceed 1, normalize so the max is 1 and the other are scaled down by the same amount
+            double max = Math.max(Math.abs(fl), Math.max(Math.abs(fr), Math.max(Math.abs(bl), Math.abs(br))));
+            if (max > 1.0) {
+                fl /= max;
+                fr /= max;
+                bl /= max;
+                br /= max;
+            }
         } else {
-            YVelocity = map(joyY * speedmultfixed);
-            XVelocity = map(joyX * speedmultfixed);
+            double fl = joyY + joyX + joyX2;
+            double fr = -joyY + joyX + joyX2;
+            double bl = joyY - joyX + joyX2;
+            double br = -joyY - joyX + joyX2;
         }
 
-        frontLeft.setVelocity(YVelocity - XVelocity);
-        frontRight.setVelocity((-YVelocity - XVelocity));
-        backLeft.setVelocity(YVelocity + XVelocity);
-        backRight.setVelocity(-YVelocity + XVelocity);
-    }
-
-    // this is the opposite of translational movement, it only rotates teh robot
-    public void rot(float joyX, float speedmult){
-        float speedmultfixed = 1 - speedmult;
-        double lrJoyFixed = map(joyX * speedmultfixed);
-
-        frontLeft.setVelocity(lrJoyFixed);
-        frontRight.setVelocity(lrJoyFixed);
-        backLeft.setVelocity(lrJoyFixed);
-        backRight.setVelocity(lrJoyFixed);
+        frontLeft.setVelocity(map(fl * speedMult));
+        frontRight.setVelocity(map(fr * speedMult));
+        backLeft.setVelocity(map(bl * speedMult));
+        backRight.setVelocity(map(br * speedMult));
     }
 
     // this allows resetting all the encoders during a match because sometimes they like to tweak out
@@ -176,7 +179,8 @@ public class Common {
     }
 
     // initializes everything on the robot at the beginning of any opMode
-    public void Init(boolean warn, boolean IMU, HardwareMap hardwareMap, Telemetry telemetry){
+    public void Init(boolean warn, boolean IMU, HardwareMap hardwareMap, Telemetry tele){
+        telemetry = tele;
         RobotLog.i("Common", "Init Starting");
         try {
             frontLeft = hardwareMap.get(DcMotorEx.class, "frontLeft");
